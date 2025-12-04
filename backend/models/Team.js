@@ -25,6 +25,10 @@ const playerSchema = new mongoose.Schema({
     enum: ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'],
     required: true
   },
+  detailedPosition: {
+    type: String,
+    enum: ['GK', 'CB', 'LB', 'RB', 'LWB', 'RWB', 'SW', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'LW', 'RW', 'ST', 'CF', 'LF', 'RF']
+  },
   dateOfBirth: {
     type: Date
   },
