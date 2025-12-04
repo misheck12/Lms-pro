@@ -40,6 +40,7 @@ const Layout = () => {
             Football League Management
           </Typography>
           <Button color="inherit" onClick={() => navigate('/dashboard')}>Dashboard</Button>
+          <Button color="inherit" onClick={() => navigate('/leagues')}>Leagues</Button>
           <Button color="inherit" onClick={() => navigate('/teams')}>Teams</Button>
           <Button color="inherit" onClick={() => navigate('/events')}>Events</Button>
           

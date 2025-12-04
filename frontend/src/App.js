@@ -11,6 +11,9 @@ import Events from './pages/Events';
 import Unauthorized from './pages/Unauthorized';
 import RoleManagement from './pages/admin/RoleManagement';
 import PermissionMatrix from './pages/admin/PermissionMatrix';
+import LeagueList from './pages/leagues/LeagueList';
+import LeagueDetails from './pages/leagues/LeagueDetails';
+import LeagueForm from './pages/leagues/LeagueForm';
 import { ROLES } from './utils/permissions';
 
 function App() {
@@ -25,6 +28,27 @@ function App() {
       <Route path="/" element={user ? <Layout /> : <Navigate to="/login" />}>
         <Route index element={<Navigate to="/dashboard" />} />
         <Route path="dashboard" element={<Dashboard />} />
+        
+        {/* League Routes */}
+        <Route path="leagues" element={<LeagueList />} />
+        <Route path="leagues/:id" element={<LeagueDetails />} />
+        <Route
+          path="leagues/create"
+          element={
+            <ProtectedRoute minRole={ROLES.SUPERADMIN}>
+              <LeagueForm />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="leagues/:id/edit"
+          element={
+            <ProtectedRoute permission="league:update">
+              <LeagueForm />
+            </ProtectedRoute>
+          }
+        />
+        
         <Route path="teams" element={<Teams />} />
         <Route path="events" element={<Events />} />
         
