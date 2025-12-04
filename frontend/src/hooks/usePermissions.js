@@ -1,0 +1,40 @@
+import { useSelector } from 'react-redux';
+import { hasPermission, hasRole, getRolePermissions, getRoleName } from '../utils/permissions';
+
+/**
+ * Custom hook for permission checking
+ */
+const usePermissions = () => {
+  const { user } = useSelector((state) => state.auth);
+
+  const checkPermission = (permission) => {
+    if (!user) return false;
+    return hasPermission(user.role, permission);
+  };
+
+  const checkRole = (minRole) => {
+    if (!user) return false;
+    return hasRole(user.role, minRole);
+  };
+
+  const getUserPermissions = () => {
+    if (!user) return [];
+    return getRolePermissions(user.role);
+  };
+
+  const getUserRoleName = () => {
+    if (!user) return 'Guest';
+    return getRoleName(user.role);
+  };
+
+  return {
+    user,
+    hasPermission: checkPermission,
+    hasRole: checkRole,
+    permissions: getUserPermissions(),
+    roleName: getUserRoleName(),
+    isAuthenticated: !!user
+  };
+};
+
+export default usePermissions;
