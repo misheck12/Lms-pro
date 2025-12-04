@@ -18,6 +18,10 @@ const router = express.Router({ mergeParams: true });
 const divisionRouter = require('./divisions');
 router.use('/:seasonId/divisions', divisionRouter);
 
+// Standings routes (nested under divisions)
+const standingRouter = require('./standings');
+router.use('/:seasonId/divisions/:divisionId/standings', standingRouter);
+
 // Public routes
 router.get('/', getSeasons);
 router.get('/:id', getSeason);
