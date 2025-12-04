@@ -13,8 +13,8 @@ const leagueSchema = new mongoose.Schema({
   },
   sport: {
     type: String,
-    required: [true, 'Please specify the sport'],
-    enum: ['football', 'basketball', 'baseball', 'soccer', 'volleyball', 'hockey', 'cricket', 'rugby', 'other']
+    default: 'football',
+    immutable: true
   },
   logo: {
     type: String
@@ -26,7 +26,7 @@ const leagueSchema = new mongoose.Schema({
   region: {
     type: String
   },
-  // League settings
+  // Football league settings
   settings: {
     pointsForWin: {
       type: Number,
@@ -51,6 +51,14 @@ const leagueSchema = new mongoose.Schema({
     maxPlayersPerTeam: {
       type: Number,
       default: 25
+    },
+    maxSubstitutions: {
+      type: Number,
+      default: 5
+    },
+    matchDuration: {
+      type: Number,
+      default: 90 // minutes
     }
   },
   // Contact information

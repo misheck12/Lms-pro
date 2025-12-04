@@ -90,11 +90,11 @@ const fixtureSchema = new mongoose.Schema({
       awayScore: Number
     }
   },
-  // Match events
+  // Football match events
   events: [{
     type: {
       type: String,
-      enum: ['goal', 'own_goal', 'penalty', 'yellow_card', 'red_card', 'substitution', 'injury'],
+      enum: ['goal', 'own_goal', 'penalty_goal', 'penalty_miss', 'yellow_card', 'red_card', 'substitution', 'injury', 'var_decision'],
       required: true
     },
     team: {
@@ -108,35 +108,53 @@ const fixtureSchema = new mongoose.Schema({
     },
     minute: {
       type: Number,
-      required: true
+      required: true,
+      min: 0,
+      max: 120 // Including extra time
+    },
+    addedTime: {
+      type: Number,
+      default: 0
     },
     additionalInfo: String,
     // For substitutions
     playerOut: {
       type: mongoose.Schema.Types.ObjectId
+    },
+    // For assists
+    assistedBy: {
+      type: mongoose.Schema.Types.ObjectId
     }
   }],
-  // Match statistics
+  // Football match statistics
   statistics: {
     homeTeam: {
-      possession: Number,
-      shots: Number,
-      shotsOnTarget: Number,
-      corners: Number,
-      fouls: Number,
-      offsides: Number,
-      yellowCards: Number,
-      redCards: Number
+      possession: { type: Number, min: 0, max: 100 },
+      shots: { type: Number, default: 0 },
+      shotsOnTarget: { type: Number, default: 0 },
+      corners: { type: Number, default: 0 },
+      fouls: { type: Number, default: 0 },
+      offsides: { type: Number, default: 0 },
+      yellowCards: { type: Number, default: 0 },
+      redCards: { type: Number, default: 0 },
+      passes: { type: Number, default: 0 },
+      passAccuracy: { type: Number, min: 0, max: 100 },
+      tackles: { type: Number, default: 0 },
+      saves: { type: Number, default: 0 }
     },
     awayTeam: {
-      possession: Number,
-      shots: Number,
-      shotsOnTarget: Number,
-      corners: Number,
-      fouls: Number,
-      offsides: Number,
-      yellowCards: Number,
-      redCards: Number
+      possession: { type: Number, min: 0, max: 100 },
+      shots: { type: Number, default: 0 },
+      shotsOnTarget: { type: Number, default: 0 },
+      corners: { type: Number, default: 0 },
+      fouls: { type: Number, default: 0 },
+      offsides: { type: Number, default: 0 },
+      yellowCards: { type: Number, default: 0 },
+      redCards: { type: Number, default: 0 },
+      passes: { type: Number, default: 0 },
+      passAccuracy: { type: Number, min: 0, max: 100 },
+      tackles: { type: Number, default: 0 },
+      saves: { type: Number, default: 0 }
     }
   },
   // Match notes
@@ -238,6 +256,21 @@ fixtureSchema.methods.addEvent = function(eventData) {
       this.result.homeScore += 1;
     }
   }
+};
+
+// Method to get match summary
+fixtureSchema.methods.getMatchSummary = function() {
+  return {
+    fixture: this._id,
+    homeTeam: this.homeTeam,
+    awayTeam: this.awayTeam,
+    score: `${this.result.homeScore} - ${this.result.awayScore}`,
+    winner: this.result.winner,
+    goalScorers: this.events.filter(e => ['goal', 'penalty_goal'].includes(e.type)),
+    cards: this.events.filter(e => ['yellow_card', 'red_card'].includes(e.type)),
+    attendance: this.attendance,
+    date: this.scheduledDate
+  };
 };
 
 module.exports = mongoose.model('Fixture', fixtureSchema);

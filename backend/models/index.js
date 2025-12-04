@@ -7,6 +7,7 @@ module.exports = {
   Team: require('./Team'),
   Fixture: require('./Fixture'),
   Standing: require('./Standing'),
+  MatchLineup: require('./MatchLineup'),
   Notification: require('./Notification'),
   AuditLog: require('./AuditLog'),
   Event: require('./Event') // Deprecated, use Fixture

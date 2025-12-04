@@ -1,6 +1,6 @@
-# Sports Management System
+# Football League Management System
 
-A full-stack MERN application for managing sports activities, teams, and events.
+A full-stack MERN application for managing football leagues, teams, fixtures, and standings.
 
 ## Tech Stack
 
@@ -88,12 +88,17 @@ sports-management-system/
 
 ## Features
 
-- User authentication (register, login, logout)
-- Role-based access control
-- Sports team management
-- Event scheduling
-- Player profiles
-- Real-time updates
+- User authentication with role-based access control (7 role levels)
+- Football league and season management
+- Division and team management
+- Player roster management with positions and statistics
+- Match fixture scheduling and results
+- Live match events (goals, cards, substitutions)
+- Automatic standings calculation
+- Match lineups with formations
+- Comprehensive match statistics
+- Notifications system
+- Audit logging
 
 ## License
 

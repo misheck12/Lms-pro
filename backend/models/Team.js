@@ -22,7 +22,8 @@ const playerSchema = new mongoose.Schema({
   },
   position: {
     type: String,
-    trim: true
+    enum: ['Goalkeeper', 'Defender', 'Midfielder', 'Forward'],
+    required: true
   },
   dateOfBirth: {
     type: Date
@@ -42,13 +43,15 @@ const playerSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   },
-  // Player statistics
+  // Football player statistics
   stats: {
-    gamesPlayed: { type: Number, default: 0 },
+    appearances: { type: Number, default: 0 },
     goals: { type: Number, default: 0 },
     assists: { type: Number, default: 0 },
     yellowCards: { type: Number, default: 0 },
-    redCards: { type: Number, default: 0 }
+    redCards: { type: Number, default: 0 },
+    cleanSheets: { type: Number, default: 0 }, // For goalkeepers
+    minutesPlayed: { type: Number, default: 0 }
   }
 }, { _id: true });
 
@@ -100,9 +103,11 @@ const teamSchema = new mongoose.Schema({
     },
     role: {
       type: String,
-      enum: ['head_coach', 'assistant_coach', 'goalkeeper_coach', 'fitness_coach'],
+      enum: ['head_coach', 'assistant_coach', 'goalkeeper_coach', 'fitness_coach', 'technical_director'],
       default: 'assistant_coach'
-    }
+    },
+    name: String,
+    phone: String
   }],
   // Roster management
   players: [playerSchema],

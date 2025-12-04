@@ -1,7 +1,9 @@
 # MongoDB Schemas Documentation
 
 ## Overview
-This document describes all MongoDB schemas for the Sports Management System with role-based access control.
+This document describes all MongoDB schemas for the Football Management System with role-based access control.
+
+**Note**: This system is specifically designed for football (soccer) leagues and competitions.
 
 ## Role-Based Access Control
 
