@@ -46,6 +46,14 @@ router.delete(
   deleteFixture
 );
 
+router.put(
+  '/:id/reschedule',
+  protect,
+  requirePermission('fixture:update'),
+  auditLog('fixture_rescheduled', 'fixture'),
+  require('../controllers/fixtureGeneratorController').rescheduleFixture
+);
+
 router.post(
   '/:id/result',
   protect,

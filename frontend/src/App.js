@@ -14,6 +14,8 @@ import PermissionMatrix from './pages/admin/PermissionMatrix';
 import LeagueList from './pages/leagues/LeagueList';
 import LeagueDetails from './pages/leagues/LeagueDetails';
 import LeagueForm from './pages/leagues/LeagueForm';
+import FixtureList from './pages/fixtures/FixtureList';
+import StandingsTable from './pages/standings/StandingsTable';
 import { ROLES } from './utils/permissions';
 
 function App() {
@@ -51,6 +53,7 @@ function App() {
         
         <Route path="teams" element={<Teams />} />
         <Route path="fixtures" element={<FixtureList />} />
+        <Route path="standings/:divisionId" element={<StandingsTable />} />
         <Route path="events" element={<Events />} />
         
         {/* Admin Routes */}

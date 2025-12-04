@@ -57,4 +57,34 @@ router.delete(
   removeTeamFromDivision
 );
 
+// Fixture generation routes
+const {
+  generateFixtures,
+  previewFixtures,
+  deleteAllFixtures
+} = require('../controllers/fixtureGeneratorController');
+
+router.post(
+  '/:divisionId/generate-fixtures',
+  protect,
+  requirePermission('fixture:create'),
+  auditLog('fixtures_generated', 'division'),
+  generateFixtures
+);
+
+router.post(
+  '/:divisionId/preview-fixtures',
+  protect,
+  requirePermission('fixture:create'),
+  previewFixtures
+);
+
+router.delete(
+  '/:divisionId/fixtures',
+  protect,
+  requirePermission('fixture:delete'),
+  auditLog('fixtures_deleted', 'division'),
+  deleteAllFixtures
+);
+
 module.exports = router;
