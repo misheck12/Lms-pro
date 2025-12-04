@@ -19,6 +19,9 @@ app.use(express.urlendoded({ extended: true }));
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/leagues', require('./routes/leagues'));
+app.use('/api/seasons', require('./routes/seasons'));
+app.use('/api/divisions', require('./routes/divisions'));
 app.use('/api/teams', require('./routes/teams'));
 app.use('/api/events', require('./routes/events'));
 app.use('/api/roles', require('./routes/roles'));
