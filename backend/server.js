@@ -23,6 +23,7 @@ app.use('/api/leagues', require('./routes/leagues'));
 app.use('/api/seasons', require('./routes/seasons'));
 app.use('/api/divisions', require('./routes/divisions'));
 app.use('/api/teams', require('./routes/teams'));
+app.use('/api/fixtures', require('./routes/fixtures'));
 app.use('/api/events', require('./routes/events'));
 app.use('/api/roles', require('./routes/roles'));
 

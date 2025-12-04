@@ -1,9 +1,8 @@
 const Team = require('../models/Team');
-const League = require('../models/League');
 const Division = require('../models/Division');
-const Fixture = require('../models/Fixture');
 const Standing = require('../models/Standing');
 const AuditLog = require('../models/AuditLog');
+const { sendNotification } = require('../utils/notificationService');
 
 /**
  * @desc    Get all teams
@@ -88,11 +87,6 @@ exports.createTeam = async (req, res) => {
   try {
     req.body.createdBy = req.user._id;
     
-    // If no manager specified, use creator as manager
-    if (!req.body.manager) {
-      req.body.manager = req.user._id;
-    }
-
     const team = await Team.create(req.body);
 
     // Log the action
@@ -185,19 +179,14 @@ exports.deleteTeam = async (req, res) => {
       });
     }
 
-    // Check if team has fixtures
-    const fixturesCount = await Fixture.countDocuments({
-      $or: [{ homeTeam: team._id }, { awayTeam: team._id }]
-    });
-
-    if (fixturesCount > 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'Cannot delete team with existing fixtures'
+    // Remove from division
+    if (team.division) {
+      await Division.findByIdAndUpdate(team.division, {
+        $pull: { teams: team._id }
       });
     }
 
-    // Delete associated standings
+    // Delete standings
     await Standing.deleteMany({ team: team._id });
 
     await team.deleteOne();
@@ -242,7 +231,7 @@ exports.addPlayer = async (req, res) => {
       });
     }
 
-    // Check if team is full
+    // Check max players limit
     if (team.players.length >= team.maxPlayers) {
       return res.status(400).json({
         success: false,
@@ -250,7 +239,6 @@ exports.addPlayer = async (req, res) => {
       });
     }
 
-    // Add player
     team.players.push(req.body);
     await team.save();
 
@@ -264,6 +252,18 @@ exports.addPlayer = async (req, res) => {
       ipAddress: req.ip,
       userAgent: req.get('user-agent'),
       status: 'success'
+    });
+
+    // Send notification
+    await sendNotification(team.manager, {
+      type: 'player_added',
+      title: 'Player Added',
+      message: `${req.body.firstName} ${req.body.lastName} has been added to ${team.name}`,
+      relatedEntity: {
+        entityType: 'team',
+        entityId: team._id
+      },
+      priority: 'medium'
     });
 
     res.status(200).json({
@@ -302,21 +302,8 @@ exports.updatePlayer = async (req, res) => {
       });
     }
 
-    // Update player fields
     Object.assign(player, req.body);
     await team.save();
-
-    // Log the action
-    await AuditLog.logAction({
-      user: req.user._id,
-      action: 'player_updated',
-      entityType: 'team',
-      entityId: team._id,
-      description: `Player updated: ${player.firstName} ${player.lastName}`,
-      ipAddress: req.ip,
-      userAgent: req.get('user-agent'),
-      status: 'success'
-    });
 
     res.status(200).json({
       success: true,
@@ -383,11 +370,11 @@ exports.removePlayer = async (req, res) => {
 };
 
 /**
- * @desc    Get team statistics
- * @route   GET /api/teams/:id/stats
+ * @desc    Get team roster
+ * @route   GET /api/teams/:id/roster
  * @access  Public
  */
-exports.getTeamStats = async (req, res) => {
+exports.getTeamRoster = async (req, res) => {
   try {
     const team = await Team.findById(req.params.id);
 
@@ -398,90 +385,16 @@ exports.getTeamStats = async (req, res) => {
       });
     }
 
-    // Get fixtures
-    const homeFixtures = await Fixture.find({ 
-      homeTeam: team._id, 
-      status: 'completed' 
-    });
-    const awayFixtures = await Fixture.find({ 
-      awayTeam: team._id, 
-      status: 'completed' 
-    });
-
-    // Calculate statistics
-    let wins = 0, draws = 0, losses = 0;
-    let goalsFor = 0, goalsAgainst = 0;
-
-    homeFixtures.forEach(fixture => {
-      goalsFor += fixture.result.homeScore;
-      goalsAgainst += fixture.result.awayScore;
-      if (fixture.result.winner === 'home') wins++;
-      else if (fixture.result.winner === 'draw') draws++;
-      else losses++;
-    });
-
-    awayFixtures.forEach(fixture => {
-      goalsFor += fixture.result.awayScore;
-      goalsAgainst += fixture.result.homeScore;
-      if (fixture.result.winner === 'away') wins++;
-      else if (fixture.result.winner === 'draw') draws++;
-      else losses++;
-    });
-
-    const stats = {
-      played: homeFixtures.length + awayFixtures.length,
-      wins,
-      draws,
-      losses,
-      goalsFor,
-      goalsAgainst,
-      goalDifference: goalsFor - goalsAgainst,
-      homeGames: homeFixtures.length,
-      awayGames: awayFixtures.length,
+    const roster = {
+      teamName: team.name,
+      totalPlayers: team.players.length,
       activePlayers: team.players.filter(p => p.status === 'active').length,
-      totalPlayers: team.players.length
+      players: team.players.sort((a, b) => a.jerseyNumber - b.jerseyNumber)
     };
 
     res.status(200).json({
       success: true,
-      data: stats
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message
-    });
-  }
-};
-
-/**
- * @desc    Get team fixtures
- * @route   GET /api/teams/:id/fixtures
- * @access  Public
- */
-exports.getTeamFixtures = async (req, res) => {
-  try {
-    const { status } = req.query;
-    
-    const query = {
-      $or: [
-        { homeTeam: req.params.id },
-        { awayTeam: req.params.id }
-      ]
-    };
-
-    if (status) query.status = status;
-
-    const fixtures = await Fixture.find(query)
-      .populate('homeTeam', 'name shortName logo')
-      .populate('awayTeam', 'name shortName logo')
-      .populate('division', 'name')
-      .sort({ scheduledDate: -1 });
-
-    res.status(200).json({
-      success: true,
-      count: fixtures.length,
-      data: fixtures
+      data: roster
     });
   } catch (error) {
     res.status(500).json({
