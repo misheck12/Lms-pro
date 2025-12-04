@@ -50,6 +50,7 @@ function App() {
         />
         
         <Route path="teams" element={<Teams />} />
+        <Route path="fixtures" element={<FixtureList />} />
         <Route path="events" element={<Events />} />
         
         {/* Admin Routes */}

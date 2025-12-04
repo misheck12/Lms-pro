@@ -1,10 +1,7 @@
 const { hasPermission, canAccessResource } = require('../config/permissions');
 const { ROLES } = require('../constants/roles');
 
-/**
- * Middleware to check if user has required permission
- * Usage: router.get('/path', protect, requirePermission('resource:action'), controller)
- */
+
 const requirePermission = (permission) => {
   return (req, res, next) => {
     if (!req.user) {
@@ -14,7 +11,6 @@ const requirePermission = (permission) => {
       });
     }
 
-    // Get league-specific role if applicable
     const leagueId = req.params.leagueId || req.body.league || req.query.leagueId;
     let leagueRole = null;
 

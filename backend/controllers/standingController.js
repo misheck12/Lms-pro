@@ -10,21 +10,50 @@ const AuditLog = require('../models/AuditLog');
  */
 exports.getStandings = async (req, res) => {
   try {
-    const division = await Division.findById(req.params.divisionId);
+    const { divisionId } = req.params;
+    const { seasonId } = req.query;
 
-    if (!division) {
-      return res.status(404).json({
-        success: false,
-        error: 'Division not found'
-      });
-    }
+    const query = { division: divisionId };
+    if (seasonId) query.season = seasonId;
 
-    const standings = await getStandingsTable(division._id, division.season);
+    const standings = await getStandingsTable(divisionId, seasonId);
 
     res.status(200).json({
       success: true,
       count: standings.length,
       data: standings
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+};
+
+/**
+ * @desc    Get single team standing
+ * @route   GET /api/standings/:id
+ * @access  Public
+ */
+exports.getStanding = async (req, res) => {
+  try {
+    const standing = await Standing.findById(req.params.id)
+      .populate('team', 'name shortName logo')
+      .populate('division', 'name')
+      .populate('season', 'name')
+      .populate('league', 'name');
+
+    if (!standing) {
+      return res.status(404).json({
+        success: false,
+        error: 'Standing not found'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: standing
     });
   } catch (error) {
     res.status(500).json({
@@ -41,8 +70,10 @@ exports.getStandings = async (req, res) => {
  */
 exports.recalculateStandings = async (req, res) => {
   try {
-    const division = await Division.findById(req.params.divisionId);
+    const { divisionId } = req.params;
+    const { seasonId } = req.body;
 
+    const division = await Division.findById(divisionId);
     if (!division) {
       return res.status(404).json({
         success: false,
@@ -50,15 +81,15 @@ exports.recalculateStandings = async (req, res) => {
       });
     }
 
-    const standings = await recalculateStandings(division._id, division.season);
+    const standings = await recalculateStandings(divisionId, seasonId || division.season);
 
     // Log the action
     await AuditLog.logAction({
       user: req.user._id,
       action: 'standing_recalculated',
       entityType: 'division',
-      entityId: division._id,
-      description: `Standings recalculated for ${division.name}`,
+      entityId: divisionId,
+      description: `Standings recalculated for division: ${division.name}`,
       ipAddress: req.ip,
       userAgent: req.get('user-agent'),
       status: 'success'
@@ -78,27 +109,21 @@ exports.recalculateStandings = async (req, res) => {
 };
 
 /**
- * @desc    Get team's standing
- * @route   GET /api/teams/:teamId/standing
+ * @desc    Get team's standing history
+ * @route   GET /api/teams/:teamId/standings
  * @access  Public
  */
-exports.getTeamStanding = async (req, res) => {
+exports.getTeamStandings = async (req, res) => {
   try {
-    const standing = await Standing.findOne({ team: req.params.teamId })
-      .populate('team', 'name shortName logo')
+    const standings = await Standing.find({ team: req.params.teamId })
       .populate('division', 'name')
-      .populate('season', 'name');
-
-    if (!standing) {
-      return res.status(404).json({
-        success: false,
-        error: 'Standing not found'
-      });
-    }
+      .populate('season', 'name')
+      .sort({ 'season.startDate': -1 });
 
     res.status(200).json({
       success: true,
-      data: standing
+      count: standings.length,
+      data: standings
     });
   } catch (error) {
     res.status(500).json({
