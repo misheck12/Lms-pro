@@ -17,6 +17,10 @@ const auditLogSchema = new mongoose.Schema({
       'user_updated',
       'user_deleted',
       'role_changed',
+      'role_updated',
+      'user_status_changed',
+      'user_activated',
+      'user_deactivated',
       // League actions
       'league_created',
       'league_updated',
@@ -42,15 +46,20 @@ const auditLogSchema = new mongoose.Schema({
       // Standing actions
       'standing_updated',
       'standing_recalculated',
-      // Other
+      // System actions
       'data_export',
       'settings_changed',
+      'settings_updated',
+      'backup_created',
+      'backup_restored',
+      'api_key_created',
+      'api_key_revoked',
       'other'
     ]
   },
   entityType: {
     type: String,
-    enum: ['user', 'league', 'season', 'division', 'team', 'fixture', 'standing', 'notification', 'other']
+    enum: ['user', 'league', 'season', 'division', 'team', 'fixture', 'standing', 'notification', 'system', 'other']
   },
   entityId: {
     type: mongoose.Schema.Types.ObjectId
@@ -80,6 +89,11 @@ const auditLogSchema = new mongoose.Schema({
   },
   metadata: {
     type: mongoose.Schema.Types.Mixed
+  },
+  timestamp: {
+    type: Date,
+    default: Date.now,
+    index: true
   },
   createdAt: {
     type: Date,

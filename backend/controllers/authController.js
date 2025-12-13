@@ -24,15 +24,20 @@ exports.register = async (req, res) => {
     // Create user
     const user = await User.create({ name, email, password, role });
 
+    // Prepare user data for response
+    const userData = {
+      id: user._id,
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      avatar: user.avatar || null,
+      token: generateToken(user._id)
+    };
+
     res.status(201).json({
       success: true,
-      data: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        token: generateToken(user._id)
-      }
+      data: userData
     });
   } catch (error) {
     res.status(400).json({ success: false, error: error.message });
@@ -63,15 +68,24 @@ exports.login = async (req, res) => {
       return res.status(401).json({ success: false, error: 'Invalid credentials' });
     }
 
+    // Populate additional user data if needed
+    const userData = {
+      id: user._id,
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      avatar: user.avatar || null,
+      token: generateToken(user._id)
+    };
+
+    console.log('Login successful for:', email);
+    console.log('User Role:', user.role, 'Type:', typeof user.role);
+    console.log('Sending userData:', userData);
+
     res.status(200).json({
       success: true,
-      data: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        token: generateToken(user._id)
-      }
+      data: userData
     });
   } catch (error) {
     res.status(400).json({ success: false, error: error.message });

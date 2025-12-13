@@ -5,9 +5,6 @@ const {
   createFixture,
   updateFixture,
   deleteFixture,
-  enterResult,
-  addEvent,
-  verifyResult,
   getMatchSummary
 } = require('../controllers/fixtureController');
 const { protect } = require('../middleware/auth');
@@ -54,6 +51,17 @@ router.put(
   require('../controllers/fixtureGeneratorController').rescheduleFixture
 );
 
+// Match result management
+const {
+  enterResult,
+  updateStatistics,
+  addMatchEvent,
+  updateMatchEvent,
+  deleteMatchEvent,
+  verifyResult,
+  getMatchTimeline
+} = require('../controllers/matchResultController');
+
 router.post(
   '/:id/result',
   protect,
@@ -62,11 +70,32 @@ router.post(
   enterResult
 );
 
+router.put(
+  '/:id/statistics',
+  protect,
+  requirePermission('result:enter'),
+  updateStatistics
+);
+
 router.post(
   '/:id/events',
   protect,
   requirePermission('event:add'),
-  addEvent
+  addMatchEvent
+);
+
+router.put(
+  '/:id/events/:eventId',
+  protect,
+  requirePermission('event:update'),
+  updateMatchEvent
+);
+
+router.delete(
+  '/:id/events/:eventId',
+  protect,
+  requirePermission('event:delete'),
+  deleteMatchEvent
 );
 
 router.put(
@@ -76,5 +105,7 @@ router.put(
   auditLog('result_verified', 'fixture'),
   verifyResult
 );
+
+router.get('/:id/timeline', getMatchTimeline);
 
 module.exports = router;

@@ -116,10 +116,7 @@ const FixtureList = () => {
         <Grid container spacing={2}>
           {filteredFixtures.map((fixture) => (
             <Grid item xs={12} key={fixture._id}>
-              <Card
-                sx={{ cursor: 'pointer' }}
-                onClick={() => navigate(`/fixtures/${fixture._id}`)}
-              >
+              <Card>
                 <CardContent>
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <Box sx={{ flex: 1, textAlign: 'right', pr: 2 }}>
@@ -157,6 +154,18 @@ const FixtureList = () => {
                       {fixture.venue.name}
                     </Typography>
                   )}
+                  
+                  <Box sx={{ mt: 2, display: 'flex', justifyContent: 'center', gap: 1 }}>
+                    <PermissionGate permission="result:enter">
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        onClick={() => navigate(`/fixtures/${fixture._id}/result`)}
+                      >
+                        {fixture.status === 'completed' ? 'View Result' : 'Enter Result'}
+                      </Button>
+                    </PermissionGate>
+                  </Box>
                 </CardContent>
               </Card>
             </Grid>

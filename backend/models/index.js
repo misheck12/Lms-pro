@@ -10,5 +10,8 @@ module.exports = {
   MatchLineup: require('./MatchLineup'),
   Notification: require('./Notification'),
   AuditLog: require('./AuditLog'),
-  Event: require('./Event') // Deprecated, use Fixture
+  Event: require('./Event'), // Deprecated, use Fixture
+  Zone: require('./Zone'),
+  PromotionRelegation: require('./PromotionRelegation'),
+  NationalPlayoff: require('./NationalPlayoff')
 };

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Container, Box, TextField, Button, Typography, Paper, Alert } from '@mui/material';
 import { register, reset } from '../redux/slices/authSlice';
+import { getRoleDashboard } from '../utils/roleRedirect';
 
 const Register = () => {
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
@@ -12,7 +13,9 @@ const Register = () => {
 
   useEffect(() => {
     if (isSuccess || user) {
-      navigate('/dashboard');
+      // Redirect to role-specific dashboard
+      const dashboardRoute = user?.role ? getRoleDashboard(user.role) : '/dashboard';
+      navigate(dashboardRoute);
     }
     dispatch(reset());
   }, [user, isSuccess, navigate, dispatch]);

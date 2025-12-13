@@ -403,3 +403,101 @@ exports.getTeamRoster = async (req, res) => {
     });
   }
 };
+
+/**
+ * @desc    Get team statistics
+ * @route   GET /api/teams/:id/stats
+ * @access  Public
+ */
+exports.getTeamStats = async (req, res) => {
+  try {
+    const team = await Team.findById(req.params.id);
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        error: 'Team not found'
+      });
+    }
+
+    // Get standings for this team
+    const standing = await Standing.findOne({ 
+      team: team._id,
+      season: team.season 
+    });
+
+    const stats = {
+      teamName: team.name,
+      standing: standing || null,
+      players: {
+        total: team.players.length,
+        active: team.players.filter(p => p.status === 'active').length,
+        injured: team.players.filter(p => p.status === 'injured').length,
+        suspended: team.players.filter(p => p.status === 'suspended').length
+      }
+    };
+
+    res.status(200).json({
+      success: true,
+      data: stats
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+};
+
+/**
+ * @desc    Get team fixtures
+ * @route   GET /api/teams/:id/fixtures
+ * @access  Public
+ */
+exports.getTeamFixtures = async (req, res) => {
+  try {
+    const Fixture = require('../models/Fixture');
+    const team = await Team.findById(req.params.id);
+
+    if (!team) {
+      return res.status(404).json({
+        success: false,
+        error: 'Team not found'
+      });
+    }
+
+    const { status, upcoming } = req.query;
+    const query = {
+      $or: [
+        { homeTeam: team._id },
+        { awayTeam: team._id }
+      ]
+    };
+
+    if (status) {
+      query.status = status;
+    }
+
+    if (upcoming === 'true') {
+      query.status = 'scheduled';
+      query.dateTime = { $gte: new Date() };
+    }
+
+    const fixtures = await Fixture.find(query)
+      .populate('homeTeam', 'name shortName logo')
+      .populate('awayTeam', 'name shortName logo')
+      .populate('venue', 'name')
+      .sort({ dateTime: 1 });
+
+    res.status(200).json({
+      success: true,
+      count: fixtures.length,
+      data: fixtures
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+};

@@ -91,6 +91,103 @@ exports.createLeague = async (req, res) => {
   try {
     req.body.createdBy = req.user._id;
     
+    // Validate tier if provided
+    if (req.body.tier) {
+      const tier = parseInt(req.body.tier);
+      
+      // Validate tier range
+      if (tier < 1 || tier > 5) {
+        return res.status(400).json({
+          success: false,
+          error: 'Tier must be between 1 and 5'
+        });
+      }
+      
+      // Check for tier uniqueness (only one Super League and one National Division One)
+      if (tier === 1) {
+        const existingSuperLeague = await League.findOne({ 
+          tier: 1, 
+          isActive: true 
+        });
+        
+        if (existingSuperLeague) {
+          return res.status(400).json({
+            success: false,
+            error: 'Only one Super League can be active at a time'
+          });
+        }
+      }
+      
+      if (tier === 2) {
+        const existingNationalDivOne = await League.findOne({ 
+          tier: 2, 
+          isActive: true 
+        });
+        
+        if (existingNationalDivOne) {
+          return res.status(400).json({
+            success: false,
+            error: 'Only one National Division One can be active at a time'
+          });
+        }
+      }
+      
+      // Validate province requirement for tier 3+
+      if (tier >= 3 && !req.body.province) {
+        return res.status(400).json({
+          success: false,
+          error: 'Province is required for tier 3 and above'
+        });
+      }
+      
+      // Validate that tier 1 and 2 don't have province
+      if (tier <= 2 && req.body.province) {
+        return res.status(400).json({
+          success: false,
+          error: 'Super League and National Division One cannot be assigned to a province'
+        });
+      }
+      
+      // Validate district requirement for tier 5
+      if (tier === 5 && !req.body.district) {
+        return res.status(400).json({
+          success: false,
+          error: 'District is required for District Leagues (tier 5)'
+        });
+      }
+      
+      // Validate provincial assignment - check for duplicate provincial leagues at same tier
+      if (tier >= 3 && req.body.province) {
+        const existingProvincialLeague = await League.findOne({
+          tier,
+          province: req.body.province,
+          isActive: true
+        });
+        
+        if (existingProvincialLeague) {
+          return res.status(400).json({
+            success: false,
+            error: `A ${req.body.tierName || 'league'} already exists for ${req.body.province} province`
+          });
+        }
+      }
+    }
+    
+    // Validate province if provided
+    if (req.body.province) {
+      const validProvinces = [
+        'Lusaka', 'Copperbelt', 'Southern', 'Central', 'Eastern', 
+        'Western', 'Northern', 'Luapula', 'Muchinga', 'North-Western'
+      ];
+      
+      if (!validProvinces.includes(req.body.province)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid province name'
+        });
+      }
+    }
+    
     const league = await League.create(req.body);
 
     // Log the action
@@ -99,7 +196,7 @@ exports.createLeague = async (req, res) => {
       action: 'league_created',
       entityType: 'league',
       entityId: league._id,
-      description: `League created: ${league.name}`,
+      description: `League created: ${league.name}${league.tier ? ` (Tier ${league.tier})` : ''}${league.province ? ` - ${league.province}` : ''}`,
       ipAddress: req.ip,
       userAgent: req.get('user-agent'),
       status: 'success'
@@ -131,6 +228,100 @@ exports.updateLeague = async (req, res) => {
         success: false,
         error: 'League not found'
       });
+    }
+
+    // Validate tier changes if tier is being updated
+    if (req.body.tier && req.body.tier !== league.tier) {
+      const newTier = parseInt(req.body.tier);
+      
+      // Validate tier range
+      if (newTier < 1 || newTier > 5) {
+        return res.status(400).json({
+          success: false,
+          error: 'Tier must be between 1 and 5'
+        });
+      }
+      
+      // Check for tier uniqueness for tier 1 and 2
+      if (newTier === 1) {
+        const existingSuperLeague = await League.findOne({ 
+          tier: 1, 
+          isActive: true,
+          _id: { $ne: req.params.id }
+        });
+        
+        if (existingSuperLeague) {
+          return res.status(400).json({
+            success: false,
+            error: 'Only one Super League can be active at a time'
+          });
+        }
+      }
+      
+      if (newTier === 2) {
+        const existingNationalDivOne = await League.findOne({ 
+          tier: 2, 
+          isActive: true,
+          _id: { $ne: req.params.id }
+        });
+        
+        if (existingNationalDivOne) {
+          return res.status(400).json({
+            success: false,
+            error: 'Only one National Division One can be active at a time'
+          });
+        }
+      }
+      
+      // Validate province requirement for tier 3+
+      const province = req.body.province || league.province;
+      if (newTier >= 3 && !province) {
+        return res.status(400).json({
+          success: false,
+          error: 'Province is required for tier 3 and above'
+        });
+      }
+      
+      // Validate that tier 1 and 2 don't have province
+      if (newTier <= 2 && province) {
+        return res.status(400).json({
+          success: false,
+          error: 'Super League and National Division One cannot be assigned to a province'
+        });
+      }
+    }
+    
+    // Validate province changes
+    if (req.body.province && req.body.province !== league.province) {
+      const validProvinces = [
+        'Lusaka', 'Copperbelt', 'Southern', 'Central', 'Eastern', 
+        'Western', 'Northern', 'Luapula', 'Muchinga', 'North-Western'
+      ];
+      
+      if (!validProvinces.includes(req.body.province)) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid province name'
+        });
+      }
+      
+      // Check for duplicate provincial leagues at same tier
+      const tier = req.body.tier || league.tier;
+      if (tier >= 3) {
+        const existingProvincialLeague = await League.findOne({
+          tier,
+          province: req.body.province,
+          isActive: true,
+          _id: { $ne: req.params.id }
+        });
+        
+        if (existingProvincialLeague) {
+          return res.status(400).json({
+            success: false,
+            error: `A league at tier ${tier} already exists for ${req.body.province} province`
+          });
+        }
+      }
     }
 
     const oldData = league.toObject();

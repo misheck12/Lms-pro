@@ -26,6 +26,12 @@ const PERMISSIONS = {
   'division:update': ROLES.LEAGUE_MANAGER,
   'division:delete': ROLES.LEAGUE_ADMIN,
   
+  // ==================== ZONE MANAGEMENT ====================
+  'zone:create': ROLES.LEAGUE_MANAGER,
+  'zone:read': ROLES.VIEWER,
+  'zone:update': ROLES.LEAGUE_MANAGER,
+  'zone:delete': ROLES.LEAGUE_ADMIN,
+  
   // ==================== TEAM MANAGEMENT ====================
   'team:create': ROLES.LEAGUE_MANAGER,
   'team:read': ROLES.VIEWER,
@@ -201,6 +207,7 @@ const canAccessResource = (user, resource, action, resourceOwnerId = null) => {
 };
 
 module.exports = {
+  ROLES,
   PERMISSIONS,
   FEATURE_PERMISSIONS,
   hasPermission,

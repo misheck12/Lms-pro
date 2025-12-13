@@ -13,6 +13,61 @@ const notificationSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: [
+      // SUPERADMIN notifications
+      'system_alert',
+      'security_event',
+      'system_error',
+      'backup_status',
+      'user_activity_alert',
+      'database_alert',
+      
+      // LEAGUE_ADMIN notifications
+      'league_issue',
+      'financial_alert',
+      'budget_warning',
+      'payment_due',
+      'contract_expiring',
+      'compliance_issue',
+      
+      // LEAGUE_MANAGER notifications
+      'schedule_change',
+      'team_issue',
+      'referee_unavailable',
+      'venue_conflict',
+      'match_postponed',
+      'dispute_filed',
+      
+      // TEAM_MANAGER notifications
+      'player_update',
+      'match_reminder',
+      'lineup_due',
+      'player_injury',
+      'team_announcement',
+      'training_scheduled',
+      
+      // REFEREE notifications
+      'new_assignment',
+      'assignment_change',
+      'match_cancelled',
+      'payment_processed',
+      'certification_expiring',
+      'performance_review',
+      
+      // DATA_CLERK notifications
+      'data_validation_error',
+      'import_status',
+      'data_conflict',
+      'entry_required',
+      'quality_alert',
+      
+      // VIEWER notifications
+      'favorite_team_update',
+      'league_news',
+      'match_result',
+      'standings_update',
+      'highlight_available',
+      
+      // Common notifications
       'fixture_scheduled',
       'fixture_updated',
       'fixture_cancelled',
@@ -23,11 +78,30 @@ const notificationSchema = new mongoose.Schema({
       'role_assigned',
       'league_announcement',
       'standing_updated',
-      'system_alert',
       'other'
     ],
     required: true
   },
+  // Role-specific category
+  category: {
+    type: String,
+    enum: [
+      'system',
+      'security',
+      'financial',
+      'schedule',
+      'team',
+      'player',
+      'referee',
+      'data',
+      'general'
+    ],
+    default: 'general'
+  },
+  // Target roles (for filtering)
+  targetRoles: [{
+    type: Number
+  }],
   title: {
     type: String,
     required: true,
@@ -98,6 +172,25 @@ notificationSchema.statics.sendBulkNotifications = async function(recipients, no
     recipient: recipientId
   }));
   return await this.insertMany(notifications);
+};
+
+// Static method to send role-based notifications
+notificationSchema.statics.sendRoleBasedNotification = async function(role, notificationData) {
+  const User = mongoose.model('User');
+  const users = await User.find({ role: { $gte: role } }).select('_id');
+  const recipients = users.map(u => u._id);
+  return await this.sendBulkNotifications(recipients, {
+    ...notificationData,
+    targetRoles: [role]
+  });
+};
+
+// Static method to get unread count by category
+notificationSchema.statics.getUnreadCountByCategory = async function(userId) {
+  return await this.aggregate([
+    { $match: { recipient: userId, isRead: false } },
+    { $group: { _id: '$category', count: { $sum: 1 } } }
+  ]);
 };
 
 module.exports = mongoose.model('Notification', notificationSchema);

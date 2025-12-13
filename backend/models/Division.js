@@ -42,6 +42,27 @@ const divisionSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+  // NEW FIELDS for zone support
+  hasZones: {
+    type: Boolean,
+    default: false
+  },
+  zoneCount: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  province: {
+    type: String,
+    enum: ['Lusaka', 'Copperbelt', 'Southern', 'Central', 'Eastern', 'Western', 'Northern', 'Luapula', 'Muchinga', 'North-Western', null],
+    index: true
+  },
+  tier: {
+    type: Number,
+    min: 1,
+    max: 5,
+    index: true
+  },
   createdAt: {
     type: Date,
     default: Date.now
@@ -59,6 +80,14 @@ const divisionSchema = new mongoose.Schema({
 // Virtual for standings
 divisionSchema.virtual('standings', {
   ref: 'Standing',
+  localField: '_id',
+  foreignField: 'division',
+  justOne: false
+});
+
+// Virtual for zones
+divisionSchema.virtual('zones', {
+  ref: 'Zone',
   localField: '_id',
   foreignField: 'division',
   justOne: false

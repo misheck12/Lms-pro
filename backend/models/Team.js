@@ -119,6 +119,22 @@ const teamSchema = new mongoose.Schema({
     type: Number,
     default: 25
   },
+  // Training schedule
+  trainingSchedule: [{
+    day: {
+      type: String,
+      enum: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    },
+    startTime: String,
+    endTime: String,
+    location: String,
+    type: {
+      type: String,
+      enum: ['training', 'match', 'recovery', 'tactical', 'fitness'],
+      default: 'training'
+    },
+    notes: String
+  }],
   // Contact information
   contactEmail: {
     type: String
@@ -145,6 +161,59 @@ const teamSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
+  // NEW FIELDS for tier tracking
+  currentTier: {
+    type: Number,
+    default: 5,
+    min: 1,
+    max: 5,
+    index: true
+  },
+  homeProvince: {
+    type: String,
+    enum: ['Lusaka', 'Copperbelt', 'Southern', 'Central', 'Eastern', 'Western', 'Northern', 'Luapula', 'Muchinga', 'North-Western'],
+    index: true
+  },
+  homeDistrict: {
+    type: String
+  },
+  tierHistory: [{
+    season: { 
+      type: mongoose.Schema.Types.ObjectId, 
+      ref: 'Season' 
+    },
+    tier: {
+      type: Number,
+      min: 1,
+      max: 5
+    },
+    league: { 
+      type: mongoose.Schema.Types.ObjectId, 
+      ref: 'League' 
+    },
+    finalPosition: Number,
+    movement: {
+      type: String,
+      enum: ['promoted', 'relegated', 'stayed']
+    }
+  }],
+  highestTierReached: {
+    type: Number,
+    default: 5,
+    min: 1,
+    max: 5
+  },
+  cafQualifications: [{
+    season: { 
+      type: mongoose.Schema.Types.ObjectId, 
+      ref: 'Season' 
+    },
+    competition: {
+      type: String,
+      enum: ['Champions League', 'Confederation Cup']
+    },
+    position: Number
+  }],
   createdAt: {
     type: Date,
     default: Date.now

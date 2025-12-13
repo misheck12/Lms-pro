@@ -30,7 +30,9 @@ export const register = createAsyncThunk('auth/register', async (userData, thunk
 export const login = createAsyncThunk('auth/login', async (credentials, thunkAPI) => {
   try {
     const response = await authAPI.login(credentials);
+    console.log('AuthSlice: Login response:', response.data);
     if (response.data.success) {
+      console.log('AuthSlice: Storing user data:', response.data.data);
       localStorage.setItem('user', JSON.stringify(response.data.data));
       localStorage.setItem('token', response.data.data.token);
     }

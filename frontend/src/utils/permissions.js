@@ -51,7 +51,14 @@ export const PERMISSIONS = {
   
   // Result
   'result:enter': ROLES.DATA_CLERK,
+  'result:update': ROLES.REFEREE,
   'result:verify': ROLES.LEAGUE_MANAGER,
+  'result:delete': ROLES.LEAGUE_ADMIN,
+  
+  // Event
+  'event:add': ROLES.DATA_CLERK,
+  'event:update': ROLES.REFEREE,
+  'event:delete': ROLES.LEAGUE_MANAGER,
   
   // User
   'user:create': ROLES.LEAGUE_ADMIN,

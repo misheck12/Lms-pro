@@ -101,6 +101,16 @@ standingSchema.add({
     type: Number,
     default: 0
   },
+  // Position tracking
+  previousPosition: {
+    type: Number
+  },
+  highestPosition: {
+    type: Number
+  },
+  lowestPosition: {
+    type: Number
+  },
   updatedAt: {
     type: Date,
     default: Date.now
