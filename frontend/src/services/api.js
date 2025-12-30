@@ -1,15 +1,13 @@
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || '/api';
-
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: 'http://localhost:5000/api', // Adjust if your backend port differs
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Add token to requests
+// Interceptor to add auth token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
@@ -18,34 +16,20 @@ api.interceptors.request.use(
     }
     return config;
   },
+  (error) => Promise.reject(error)
+);
+
+// Interceptor to handle responses
+api.interceptors.response.use(
+  (response) => response,
   (error) => {
+    if (error.response && error.response.status === 401) {
+      // Handle unauthorized access (e.g., redirect to login)
+      // window.location.href = '/login'; 
+      // Commented out to prevent loops, handle in components
+    }
     return Promise.reject(error);
   }
 );
-
-// Auth API
-export const authAPI = {
-  register: (userData) => api.post('/auth/register', userData),
-  login: (credentials) => api.post('/auth/login', credentials),
-  getMe: () => api.get('/auth/me'),
-};
-
-// Teams API
-export const teamsAPI = {
-  getAll: () => api.get('/teams'),
-  getById: (id) => api.get(`/teams/${id}`),
-  create: (teamData) => api.post('/teams', teamData),
-  update: (id, teamData) => api.put(`/teams/${id}`, teamData),
-  delete: (id) => api.delete(`/teams/${id}`),
-};
-
-// Events API
-export const eventsAPI = {
-  getAll: () => api.get('/events'),
-  getById: (id) => api.get(`/events/${id}`),
-  create: (eventData) => api.post('/events', eventData),
-  update: (id, eventData) => api.put(`/events/${id}`, eventData),
-  delete: (id) => api.delete(`/events/${id}`),
-};
 
 export default api;

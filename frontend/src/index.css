@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* 
+      We are mapping the OKLCH values requested to HSL for compatibility 
+      with standard browsers/tools until OKLCH is fully ubiquitous.
+      These HSL values approximate the requested vibrance.
+    */
+
+    /* Background: Clean White */
+    --background: 210 40% 98%; 
+    /* Foreground: Slate 900 */
+    --foreground: 222 47% 11%;
+
+    /* Card: White */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    /* Popover: White */
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Primary: Electric Indigo (Hue 250 approx) */
+    --primary: 250 85% 60%;
+    --primary-foreground: 210 40% 98%;
+
+    /* Secondary: Teal (Hue 180 approx) */
+    --secondary: 180 75% 45%;
+    --secondary-foreground: 210 40% 98%;
+
+    /* Muted: Slate 100 */
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    /* Accent: Mint (Hue 160 approx) */
+    --accent: 160 65% 55%;
+    --accent-foreground: 222 47% 11%;
+
+    /* Destructive: Red */
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* UI Borders */
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 250 85% 60%;
+
+    /* Radius: 0.5rem (8px) */
+    --radius: 0.5rem;
+
+    /* Sidebar Variables */
+    --sidebar: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 250 85% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96.1%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214.3 31.8% 91.4%;
+    --sidebar-ring: 250 85% 60%;
+
+    /* Chart Colors */
+    --chart-1: 250 85% 60%; /* Indigo */
+    --chart-2: 180 75% 45%; /* Teal */
+    --chart-3: 160 65% 55%; /* Accent Mint */
+    --chart-4: 280 65% 60%; /* Purple */
+    --chart-5: 320 70% 60%; /* Pink */
+
+    /* Sports Semantic Colors */
+    --sport-win: 142 76% 36%;   /* Green */
+    --sport-draw: 38 92% 50%;   /* Amber */
+    --sport-loss: 0 84% 60%;    /* Red */
+    --sport-yellow: 48 96% 53%; /* Card Yellow */
+    --sport-red: 0 84% 60%;     /* Card Red */
+    --sport-pitch: 142 70% 45%; /* Pitch Green */
+  }
+
+  .dark {
+    /* Background: Deep Slate (Hue 222) */
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+
+    /* Card: Slightly lighter slate */
+    --card: 222 47% 13%;
+    --card-foreground: 210 40% 98%;
+
+    /* Popover */
+    --popover: 222 47% 13%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Primary: Slightly ligher */
+    --primary: 250 85% 65%;
+    --primary-foreground: 210 40% 98%;
+
+    /* Secondary */
+    --secondary: 180 75% 50%;
+    --secondary-foreground: 222 47% 11%;
+
+    /* Muted */
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    /* Accent */
+    --accent: 160 65% 60%;
+    --accent-foreground: 222 47% 11%;
+
+    /* Destructive */
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* Borders */
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 250 85% 65%;
+
+    /* Sidebar Dark */
+    --sidebar: 222 47% 11%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 250 85% 65%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217.2 32.6% 17.5%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217.2 32.6% 17.5%;
+    --sidebar-ring: 250 85% 65%;
+    
+    /* Sports Colors Dark Adjustments */
+    --sport-win: 142 70% 45%;
+    --sport-draw: 38 92% 50%;
+    --sport-loss: 0 84% 65%;
+    --sport-yellow: 48 96% 53%;
+    --sport-red: 0 84% 65%;
+    --sport-pitch: 142 60% 40%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

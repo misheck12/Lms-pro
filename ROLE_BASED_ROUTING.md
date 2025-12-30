@@ -13,7 +13,7 @@ This implementation ensures users are automatically redirected to their appropri
 | 40 | Team Manager | `/team-manager` |
 | 30 | Referee | `/referee-dashboard` |
 | 20 | Data Clerk | `/data-clerk` |
-| 0 | Viewer | `/dashboard` |
+| 0 | Viewer | `/viewer` |
 
 ## Implementation Components
 
